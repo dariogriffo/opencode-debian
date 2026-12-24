@@ -1,0 +1,13 @@
+opencode (FULL_VERSION) stable; urgency=low
+
+  ## v2.6.7 (2026-12-22)
+
+  - Persistent mode on more models: the Persistent variant is available on
+    Responses API models that support it.
+  - Export sessions as Markdown or JSON from the Export menu or the command
+    palette on Desktop and OpenCode Web.
+  - Inline HTML previews inside Files on Desktop.
+  - Screen-reader mode under Settings, Appearance, Screen reader.
+
+  The complete upstream changelog lives at
+  https://github.com/anomalyco/opencode/releases

@@ -1,0 +1,21 @@
+Source: opencode
+Section: devel
+Priority: optional
+Maintainer: Dario Griffo <dariogriffo@gmail.com>
+Homepage: https://opencode.ai
+Package: opencode-cli
+Version: opencode_VERSION-BUILD_VERSION~griffo
+Architecture: SUPPORTED_ARCHITECTURES
+Depends: libc6 (>= 2.17)
+Recommends: ripgrep, git
+Description: OpenCode terminal agent, the open source AI coding agent
+ OpenCode is an open source AI coding agent for the terminal: a TUI that
+ reads, edits and runs code in your project, with Anthropic, OpenAI, Google,
+ local and many other model providers, plus a headless server and
+ non-interactive "run" mode.
+ .
+ The command is opencode-cli, the name upstream gives this same binary
+ inside its desktop .deb; the opencode package is the OpenCode desktop app
+ and owns the opencode command. Both packages install side by side and share
+ no files. Updates come through apt: "opencode-cli upgrade" cannot update
+ this install.

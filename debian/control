@@ -1,0 +1,42 @@
+Source: opencode
+Section: devel
+Priority: optional
+Maintainer: Dario Griffo <dariogriffo@gmail.com>
+Build-Depends: debhelper-compat (= 13), wget, ca-certificates, binutils
+Standards-Version: 4.6.2
+Homepage: https://opencode.ai
+Rules-Requires-Root: no
+
+Package: opencode
+Architecture: amd64 arm64
+Depends: ${misc:Depends}, libc6 (>= 2.30), libgcc-s1, libstdc++6, libasound2t64 | libasound2, libfontconfig1, libxkbcommon0, libxkbcommon-x11-0, libxcb1, libwayland-client0, libx11-6, libglib2.0-0t64 | libglib2.0-0, libnss3, libnspr4, libatk1.0-0t64 | libatk1.0-0, libatk-bridge2.0-0t64 | libatk-bridge2.0-0, libcups2t64 | libcups2, libdrm2, libdbus-1-3, libxcomposite1, libxdamage1, libxfixes3, libxrandr2, libgbm1, libpango-1.0-0, libcairo2
+Recommends: libvulkan1, mesa-vulkan-drivers | vulkan-icd, ripgrep, git
+Description: OpenCode desktop app, the open source AI coding agent
+ OpenCode is an open source AI coding agent. This is its native desktop
+ client: sessions, file browser, terminal and a built-in browser pane, working
+ with Anthropic, OpenAI, Google, local and many other model providers.
+ .
+ The command opencode starts the desktop app. The terminal agent it runs is
+ bundled at /usr/share/opencode/opencode-cli, not on PATH; install the
+ opencode-cli package to get the terminal agent as the opencode-cli command.
+ .
+ This is upstream's own opencode .deb, repackaged: installing it replaces an
+ opencode package installed from upstream's GitHub releases. Updates come
+ through apt; the in-app updater only offers a download link. The browser and
+ office engines are downloaded by the app into your home directory.
+
+Package: opencode-cli
+Architecture: amd64 arm64
+Depends: ${misc:Depends}, libc6 (>= 2.17)
+Recommends: ripgrep, git
+Description: OpenCode terminal agent, the open source AI coding agent
+ OpenCode is an open source AI coding agent for the terminal: a TUI that
+ reads, edits and runs code in your project, with Anthropic, OpenAI, Google,
+ local and many other model providers, plus a headless server and
+ non-interactive "run" mode.
+ .
+ The command is opencode-cli, the name upstream gives this same binary
+ inside its desktop .deb; the opencode package is the OpenCode desktop app
+ and owns the opencode command. Both packages install side by side and share
+ no files. Updates come through apt: "opencode-cli upgrade" cannot update
+ this install.

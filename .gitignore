@@ -1,0 +1,20 @@
+# .deb Packages
+*.deb
+
+# Source packages
+*.dsc
+*.orig.tar.gz
+*.debian.tar.xz
+
+# Downloaded / extracted upstream release artifacts
+opencode-desktop-linux-*
+opencode-linux-*
+opencode-[0-9]*/
+SHA256SUMS*
+/usr/
+/opt/
+/DEBIAN/
+/t/
+
+.idea/*
+.DS_Store

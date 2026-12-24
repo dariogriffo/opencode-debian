@@ -1,0 +1,69 @@
+#!/usr/bin/make -f
+# Two binary packages from upstream's release assets (see build_debian.sh and
+# build_cli.sh): opencode, upstream's desktop .deb repackaged with its layout
+# and maintainer scripts, and opencode-cli, the terminal agent from the
+# release tarball, installed as /usr/bin/opencode-cli only.
+DEB_HOST_ARCH ?= $(shell dpkg-architecture -qDEB_HOST_ARCH)
+OPENCODE_VERSION := $(shell dpkg-parsechangelog -S Version | sed 's/[-~].*//')
+BASE_URL := https://github.com/anomalyco/opencode/releases/download/v$(OPENCODE_VERSION)
+DESKTOP := opencode-desktop-linux-$(DEB_HOST_ARCH)
+ifeq ($(DEB_HOST_ARCH),amd64)
+CLI := opencode-linux-x64
+else
+CLI := opencode-linux-$(DEB_HOST_ARCH)
+endif
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	@case "$(DEB_HOST_ARCH)" in \
+		amd64|arm64) ;; \
+		*) echo "Unsupported architecture: $(DEB_HOST_ARCH)"; exit 1 ;; \
+	esac
+	wget -q "$(BASE_URL)/$(DESKTOP).deb" "$(BASE_URL)/$(CLI).tar.gz" "$(BASE_URL)/SHA256SUMS"
+	grep -E "  ($(DESKTOP)\.deb|$(CLI)\.tar\.gz)$$" SHA256SUMS > SHA256SUMS.mine
+	[ "$$(wc -l < SHA256SUMS.mine)" = 2 ]
+	sha256sum -c SHA256SUMS.mine
+	[ "$$(dpkg-deb -f $(DESKTOP).deb Package)" = opencode ]
+	dpkg-deb -x "$(DESKTOP).deb" "$(DESKTOP)"
+	dpkg-deb -e "$(DESKTOP).deb" "$(DESKTOP).ctl"
+	[ "$$(ls $(DESKTOP).ctl | tr '\n' ' ')" = "control postinst postrm triggers " ]
+	[ -f "$(DESKTOP)/usr/bin/opencode" ] && [ -f "$(DESKTOP)/usr/share/opencode/opencode-cli" ]
+	mkdir -p "$(CLI)"
+	tar -xzf "$(CLI).tar.gz" -C "$(CLI)"
+	[ -f "$(CLI)/opencode" ]
+	rm -f "$(DESKTOP).deb" "$(CLI).tar.gz" SHA256SUMS SHA256SUMS.mine
+
+override_dh_auto_install:
+	install -d -m 755 debian/opencode
+	cp -a "$(DESKTOP)/usr" "$(DESKTOP)/opt" debian/opencode/
+	cp "$(DESKTOP).ctl/postinst" debian/opencode.postinst
+	cp "$(DESKTOP).ctl/postrm" debian/opencode.postrm
+	cp "$(DESKTOP).ctl/triggers" debian/opencode.triggers
+	install -D -m 755 "$(CLI)/opencode" debian/opencode-cli/usr/bin/opencode-cli
+
+override_dh_auto_test:
+
+override_dh_auto_clean:
+	rm -rf opencode-desktop-linux-* opencode-linux-* SHA256SUMS* \
+	       debian/opencode.postinst debian/opencode.postrm debian/opencode.triggers || true
+
+# Prebuilt upstream binaries: keep them as shipped. Both Bun-compiled CLIs
+# carry their program after the ELF and break if stripped. Depends are
+# measured and written out in debian/control.
+override_dh_strip:
+
+override_dh_dwz:
+
+override_dh_shlibdeps:
+
+override_dh_makeshlibs:
+
+override_dh_strip_nondeterminism:
+
+# Keep upstream's doc files as shipped (the Docker build does the same)
+override_dh_compress:
+	dh_compress -X.md -XLICENSE
